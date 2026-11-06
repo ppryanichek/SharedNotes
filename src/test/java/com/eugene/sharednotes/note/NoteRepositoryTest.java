@@ -29,6 +29,7 @@ class NoteRepositoryTest extends RepositoryTestBase {
         void shouldReturnNotes_whenTextMatchesPartOfBody() {
             UserEntity existingUser = persist(user("Bob", "bob@mail.ru"));
             NoteEntity note = persist(note("First note", "hello txt", existingUser));
+            persist(note(null, "nothing here", existingUser));
 
             Page<NoteEntity> result = noteRepository
                     .findByUserWhereTitleOrBodyLikeText(existingUser.getId(), "txt", Pageable.unpaged());
@@ -42,6 +43,7 @@ class NoteRepositoryTest extends RepositoryTestBase {
         void shouldReturnNotes_whenTextMatchesPartOfTitle() {
             UserEntity existingUser = persist(user("Bob", "bob@mail.ru"));
             NoteEntity note = persist(note("First note", "hello txt", existingUser));
+            persist(note(null, "nothing here", existingUser));
 
             Page<NoteEntity> result = noteRepository
                     .findByUserWhereTitleOrBodyLikeText(existingUser.getId(), "note", Pageable.unpaged());
@@ -55,6 +57,7 @@ class NoteRepositoryTest extends RepositoryTestBase {
         void shouldReturnNotes_whenTextMatchesPartOfBodyIgnoringCase() {
             UserEntity existingUser = persist(user("Bob", "bob@mail.ru"));
             NoteEntity note = persist(note("First note", "hello txt", existingUser));
+            persist(note(null, "nothing here", existingUser));
 
             Page<NoteEntity> result = noteRepository
                     .findByUserWhereTitleOrBodyLikeText(existingUser.getId(), "TXT", Pageable.unpaged());
@@ -69,6 +72,7 @@ class NoteRepositoryTest extends RepositoryTestBase {
             UserEntity existingUser = persist(user("Bob", "bob@mail.ru"));
             NoteEntity note1 = persist(note("First note", "txt1", existingUser));
             NoteEntity note2 = persist(note("Second note", "txt2", existingUser));
+            persist(note(null, "nothing here", existingUser));
 
             Page<NoteEntity> result = noteRepository
                     .findByUserWhereTitleOrBodyLikeText(existingUser.getId(), "txt", Pageable.unpaged());
@@ -83,6 +87,7 @@ class NoteRepositoryTest extends RepositoryTestBase {
             UserEntity bob = persist(user("Bob", "bob@mail.ru"));
             UserEntity eugene = persist(user("Eugene", "eugene@mail.ru"));
             NoteEntity bobNote = persist(note("Bob note", "txt", bob));
+            persist(note("Eugene note", "txt", eugene));
 
             Page<NoteEntity> result = noteRepository
                     .findByUserWhereTitleOrBodyLikeText(bob.getId(), "txt", Pageable.unpaged());
