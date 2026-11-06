@@ -1,4 +1,4 @@
-package com.eugene.sharednotes;
+package com.eugene.sharednotes.support;
 
 import com.eugene.sharednotes.auth.dto.RegisterRequest;
 import com.eugene.sharednotes.auth.dto.TokenPairResponse;

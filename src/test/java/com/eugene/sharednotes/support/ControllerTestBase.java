@@ -1,4 +1,4 @@
-package com.eugene.sharednotes;
+package com.eugene.sharednotes.support;
 
 import com.eugene.sharednotes.auth.jwt.JwtService;
 import com.eugene.sharednotes.common.Role;

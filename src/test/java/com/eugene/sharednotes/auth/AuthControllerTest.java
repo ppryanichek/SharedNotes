@@ -1,6 +1,5 @@
 package com.eugene.sharednotes.auth;
 
-import com.eugene.sharednotes.ControllerTestBase;
 import com.eugene.sharednotes.auth.dto.ChangePasswordRequest;
 import com.eugene.sharednotes.auth.dto.LoginRequest;
 import com.eugene.sharednotes.auth.dto.RefreshTokenRequest;
@@ -10,6 +9,7 @@ import com.eugene.sharednotes.auth.exceptions.ExpiredRefreshTokenException;
 import com.eugene.sharednotes.auth.exceptions.RevokedTokenException;
 import com.eugene.sharednotes.common.Role;
 import com.eugene.sharednotes.error.dto.ErrorCode;
+import com.eugene.sharednotes.support.ControllerTestBase;
 import com.eugene.sharednotes.user.exceptions.InvalidPasswordException;
 import com.eugene.sharednotes.user.exceptions.RestoreWindowExpiredException;
 import com.eugene.sharednotes.user.exceptions.UserAlreadyExistsException;

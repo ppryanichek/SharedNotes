@@ -1,9 +1,9 @@
 package com.eugene.sharednotes.user;
 
-import com.eugene.sharednotes.ControllerTestBase;
 import com.eugene.sharednotes.common.Role;
 import com.eugene.sharednotes.error.dto.ErrorCode;
 import com.eugene.sharednotes.security.RoleChecker;
+import com.eugene.sharednotes.support.ControllerTestBase;
 import com.eugene.sharednotes.user.dto.CreateUserRequest;
 import com.eugene.sharednotes.user.dto.UserResponse;
 import com.eugene.sharednotes.user.exceptions.UserAlreadyExistsException;

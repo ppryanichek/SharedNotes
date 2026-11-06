@@ -1,45 +1,26 @@
 package com.eugene.sharednotes.auth;
 
-import com.eugene.sharednotes.RepositoryTestBase;
-import com.eugene.sharednotes.common.Role;
+import com.eugene.sharednotes.support.RepositoryTestBase;
 import com.eugene.sharednotes.user.UserEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 
 import java.time.Duration;
 import java.time.Instant;
 
+import static com.eugene.sharednotes.support.TestEntities.user;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 class RefreshTokenRepositoryTest extends RepositoryTestBase {
-
-    private static final Instant FIXED_NOW = Instant.parse("2026-01-01T12:00:00Z");
     private static final Duration EXPIRATION = Duration.ofDays(30);
+
     @Autowired
     private RefreshTokenRepository refreshTokenRepository;
 
-    @Autowired
-    private TestEntityManager entityManager;
-
     private UserEntity user;
-
-    private UserEntity persistUser(String username, String email) {
-        UserEntity user = UserEntity.builder()
-                .username(username)
-                .email(email)
-                .password("hashed")
-                .role(Role.USER)
-                .build();
-
-        entityManager.persist(user);
-        entityManager.flush();
-
-        return user;
-    }
 
     private void persistToken(UserEntity owner, String hash, boolean revoked, Instant expiresAt) {
         RefreshToken refreshToken = RefreshToken.builder()
@@ -57,12 +38,11 @@ class RefreshTokenRepositoryTest extends RepositoryTestBase {
 
     @BeforeEach
     void setUp() {
-        user = persistUser("Bob", "bob@mail.ru");
+        user = persist(user("Bob", "bob@mail.ru"));
     }
 
     @Nested
     class RevokeAllByUserId {
-
         @Test
         void shouldRevokeAllActiveToken_andReturnAmount() {
             persistToken(user, "own-hash", false, FIXED_NOW.plus(EXPIRATION));
@@ -79,7 +59,7 @@ class RefreshTokenRepositoryTest extends RepositoryTestBase {
 
         @Test
         void shouldNotCountAlreadyRevokedTokens() {
-            UserEntity otherUser = persistUser("Other", "other@mail.ru");
+            UserEntity otherUser = persist(user("Other", "other@mail.ru"));
             persistToken(user, "own-hash", false, FIXED_NOW.plus(EXPIRATION));
             persistToken(otherUser, "other-hash", false, FIXED_NOW.plus(EXPIRATION));
 
@@ -127,7 +107,6 @@ class RefreshTokenRepositoryTest extends RepositoryTestBase {
 
     @Nested
     class DeleteExpired {
-
         @Test
         void shouldDeleteAndReturnAmoundOfExpiredTokens() {
             persistToken(user, "expired-hash", false, FIXED_NOW.minus(Duration.ofDays(1)));
@@ -156,5 +135,4 @@ class RefreshTokenRepositoryTest extends RepositoryTestBase {
                     .containsExactlyInAnyOrder("active-hash-1", "active-hash-2");
         }
     }
-
 }
