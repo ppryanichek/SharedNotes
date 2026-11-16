@@ -185,4 +185,47 @@ class NoteServiceTest {
             verify(noteRepository, never()).delete(any());
         }
     }
+
+    @Nested
+    class CheckOwnership {
+        @Test
+        void shouldNotThrow_whenNoteIsOwnedByUser() {
+            when(noteRepository.existsByOwnerIdAndId(USER_ID, NOTE_ID))
+                    .thenReturn(true);
+
+            assertThatCode(() -> noteService.checkOwnership(USER_ID, NOTE_ID))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        void shouldThrowNoteNotFoundException_whenNoteIsNotOwnedByUser() {
+            when(noteRepository.existsByOwnerIdAndId(USER_ID, NOTE_ID))
+                    .thenReturn(false);
+
+            assertThatThrownBy(() -> noteService.checkOwnership(USER_ID, NOTE_ID))
+                    .isInstanceOf(NoteNotFoundException.class);
+        }
+    }
+
+    @Nested
+    class GetOwnedNote {
+        @Test
+        void shouldReturnNote_whenNoteIsOwnedByUser() {
+            when(noteRepository.findByOwnerIdAndId(USER_ID, NOTE_ID))
+                    .thenReturn(Optional.of(note));
+
+            NoteEntity ownedNote = noteService.getOwnedNote(USER_ID, NOTE_ID);
+
+            assertThat(ownedNote).isSameAs(note);
+        }
+
+        @Test
+        void shouldThrowNoteNotFoundException_whenNoteIsNotOwnedByUser() {
+            when(noteRepository.findByOwnerIdAndId(USER_ID, NOTE_ID))
+                    .thenReturn(Optional.empty());
+
+            assertThatThrownBy(() -> noteService.getOwnedNote(USER_ID, NOTE_ID))
+                    .isInstanceOf(NoteNotFoundException.class);
+        }
+    }
 }

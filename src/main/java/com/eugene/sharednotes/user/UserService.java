@@ -220,6 +220,16 @@ public class UserService {
         return UserResponse.from(userEntity);
     }
 
+    /**
+     * Возвращает активного пользователя по имени. Мягко удалённых пользователей не находит.
+     *
+     * @throws UserNotFoundException если пользователя с таким именем нет или он мягко удалён.
+     */
+    public UserEntity getUserByUsernameOrThrow(String username) {
+        return userRepository.findByUsername(username)
+                .orElseThrow(() -> UserNotFoundException.byUsername(username));
+    }
+
     public boolean adminExists() {
         return userRepository.existsByRole(Role.ADMIN);
     }
