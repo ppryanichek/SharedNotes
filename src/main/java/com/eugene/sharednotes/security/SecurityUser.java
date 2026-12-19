@@ -32,15 +32,4 @@ public class SecurityUser implements UserDetails {
     public Long getUserId() { return user.getId(); }
 
     public Role getRole() { return user.getRole(); }
-
-    // TODO: переопределить, когда добавится фукционал банов и удаления пользователя
-    @Override
-    public boolean isCredentialsNonExpired() {
-        return UserDetails.super.isCredentialsNonExpired();
-    }
-
-    @Override
-    public boolean isEnabled() {
-        return UserDetails.super.isEnabled();
-    }
 }
