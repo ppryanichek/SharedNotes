@@ -11,7 +11,6 @@ import com.eugene.sharednotes.support.ControllerTestBase;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -20,7 +19,6 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
-import tools.jackson.databind.json.JsonMapper;
 
 import java.time.Instant;
 import java.util.List;
@@ -51,9 +49,6 @@ class NoteControllerTest extends ControllerTestBase {
     private static final NoteResponse RESPONSE = new NoteResponse(NOTE_ID, "Title", "body", FIXED_NOW, FIXED_NOW);
 
     private static final RequestPostProcessor AUTH_USER = authAs(USER_ID, Role.USER);
-
-    @Autowired
-    private JsonMapper jsonMapper;
 
     @MockitoBean
     private NoteService noteService;
