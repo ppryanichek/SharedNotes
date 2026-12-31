@@ -22,4 +22,6 @@ public interface NoteRepository extends JpaRepository<NoteEntity, Long> {
             Pageable pageable);
 
     Optional<NoteEntity> findByOwnerIdAndId(Long ownerId, Long id);
+
+    boolean existsByOwnerIdAndId(Long ownerId, Long id);
 }

@@ -1,46 +1,22 @@
 package com.eugene.sharednotes.user;
 
-import com.eugene.sharednotes.RepositoryTestBase;
-import com.eugene.sharednotes.common.Role;
+import com.eugene.sharednotes.support.RepositoryTestBase;
 import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 
 import java.time.Duration;
 import java.time.Instant;
 
+import static com.eugene.sharednotes.support.TestEntities.user;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class UserRepositoryTest extends RepositoryTestBase {
-
-    private static final Instant FIXED_NOW = Instant.parse("2026-01-01T12:00:00Z");
-
     @Autowired
     private UserRepository userRepository;
-
-    @Autowired
-    private TestEntityManager entityManager;
-
-    private UserEntity user(String username, String email, Instant deletedAt) {
-        return UserEntity.builder()
-                .username(username)
-                .email(email)
-                .password("hashed")
-                .role(Role.USER)
-                .deletedAt(deletedAt)
-                .build();
-    }
-
-    private UserEntity persist(UserEntity user) {
-        entityManager.persist(user);
-        entityManager.flush();
-        entityManager.clear();
-        return user;
-    }
 
     @Nested
     class SoftDeletedUser {

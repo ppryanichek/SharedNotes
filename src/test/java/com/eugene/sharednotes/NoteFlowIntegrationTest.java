@@ -3,6 +3,7 @@ package com.eugene.sharednotes;
 import com.eugene.sharednotes.note.dto.CreateNoteRequest;
 import com.eugene.sharednotes.note.dto.NoteResponse;
 import com.eugene.sharednotes.note.dto.UpdateNoteRequest;
+import com.eugene.sharednotes.support.IntegrationTestBase;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

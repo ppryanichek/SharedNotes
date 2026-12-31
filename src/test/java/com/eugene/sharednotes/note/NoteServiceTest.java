@@ -21,7 +21,10 @@ import org.springframework.data.domain.Pageable;
 import java.util.List;
 import java.util.Optional;
 
+import static com.eugene.sharednotes.support.TestEntities.note;
+import static com.eugene.sharednotes.support.TestEntities.user;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
@@ -43,22 +46,13 @@ class NoteServiceTest {
     @InjectMocks
     private NoteService noteService;
 
-    UserEntity user;
+    UserEntity owner;
     NoteEntity note;
-
-
-    private static NoteEntity note(String title, String body, UserEntity owner) {
-        return NoteEntity.builder()
-                .title(title)
-                .body(body)
-                .owner(owner)
-                .build();
-    }
 
     @BeforeEach
     void setUp() {
-        user = new UserEntity();
-        note = note("Title", "body", user);
+        owner = user(USER_ID, "Owner", "owner@mail.ru", null);
+        note = note(NOTE_ID, "Title", "body", owner);
     }
 
     @Nested
@@ -81,7 +75,7 @@ class NoteServiceTest {
 
         @Test
         void shouldConvertNullTextToEmptyString_whenTextIsNull() {
-            NoteEntity note2 = note("Title2", "body2", user);
+            NoteEntity note2 = note("Title2", "body2", owner);
             Page<NoteEntity> page = new PageImpl<>(List.of(note, note2));
 
             when(noteRepository.findByUserWhereTitleOrBodyLikeText(USER_ID, "", Pageable.unpaged()))
@@ -126,13 +120,13 @@ class NoteServiceTest {
     class CreateNote {
         @Test
         void shouldSaveNote_whenFieldsAreCorrect() {
-            when(userRepository.getReferenceById(USER_ID)).thenReturn(user);
+            when(userRepository.getReferenceById(USER_ID)).thenReturn(owner);
 
             noteService.createNote(USER_ID, new CreateNoteRequest("Title", "body"));
-            ArgumentCaptor<NoteEntity> captor = ArgumentCaptor.captor();
+            ArgumentCaptor<NoteEntity> captor = ArgumentCaptor.forClass(NoteEntity.class);
             verify(noteRepository).save(captor.capture());
 
-            assertThat(captor.getValue().getOwner()).isEqualTo(user);
+            assertThat(captor.getValue().getOwner()).isEqualTo(owner);
             assertThat(captor.getValue().getTitle()).isEqualTo("Title");
             assertThat(captor.getValue().getBody()).isEqualTo("body");
         }
@@ -189,6 +183,49 @@ class NoteServiceTest {
                     .isInstanceOf(NoteNotFoundException.class);
 
             verify(noteRepository, never()).delete(any());
+        }
+    }
+
+    @Nested
+    class CheckOwnership {
+        @Test
+        void shouldNotThrow_whenNoteIsOwnedByUser() {
+            when(noteRepository.existsByOwnerIdAndId(USER_ID, NOTE_ID))
+                    .thenReturn(true);
+
+            assertThatCode(() -> noteService.checkOwnership(USER_ID, NOTE_ID))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        void shouldThrowNoteNotFoundException_whenNoteIsNotOwnedByUser() {
+            when(noteRepository.existsByOwnerIdAndId(USER_ID, NOTE_ID))
+                    .thenReturn(false);
+
+            assertThatThrownBy(() -> noteService.checkOwnership(USER_ID, NOTE_ID))
+                    .isInstanceOf(NoteNotFoundException.class);
+        }
+    }
+
+    @Nested
+    class GetOwnedNote {
+        @Test
+        void shouldReturnNote_whenNoteIsOwnedByUser() {
+            when(noteRepository.findByOwnerIdAndId(USER_ID, NOTE_ID))
+                    .thenReturn(Optional.of(note));
+
+            NoteEntity ownedNote = noteService.getOwnedNote(USER_ID, NOTE_ID);
+
+            assertThat(ownedNote).isSameAs(note);
+        }
+
+        @Test
+        void shouldThrowNoteNotFoundException_whenNoteIsNotOwnedByUser() {
+            when(noteRepository.findByOwnerIdAndId(USER_ID, NOTE_ID))
+                    .thenReturn(Optional.empty());
+
+            assertThatThrownBy(() -> noteService.getOwnedNote(USER_ID, NOTE_ID))
+                    .isInstanceOf(NoteNotFoundException.class);
         }
     }
 }

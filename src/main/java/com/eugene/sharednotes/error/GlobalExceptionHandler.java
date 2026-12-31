@@ -7,6 +7,10 @@ import com.eugene.sharednotes.error.dto.ErrorResponse;
 import com.eugene.sharednotes.error.dto.FieldError;
 import com.eugene.sharednotes.note.exceptions.EmptyNoteException;
 import com.eugene.sharednotes.note.exceptions.NoteNotFoundException;
+import com.eugene.sharednotes.sharing.exceptions.DuplicateShareException;
+import com.eugene.sharednotes.sharing.exceptions.SelfShareException;
+import com.eugene.sharednotes.sharing.exceptions.ShareNotFoundException;
+import com.eugene.sharednotes.sharing.exceptions.SharePermissionDeniedException;
 import com.eugene.sharednotes.user.exceptions.InvalidPasswordException;
 import com.eugene.sharednotes.user.exceptions.RestoreWindowExpiredException;
 import com.eugene.sharednotes.user.exceptions.UserAlreadyExistsException;
@@ -129,6 +133,35 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
         return ResponseEntity.status(httpStatus)
                 .body(ErrorResponse.of(httpStatus.value(), ErrorCode.EMPTY_NOTE, e.getMessage()));
+    }
+
+    @ExceptionHandler(SelfShareException.class)
+    public ResponseEntity<ErrorResponse> handleSelfShare(SelfShareException e) {
+        HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
+        return ResponseEntity.status(httpStatus)
+                .body(ErrorResponse.of(httpStatus.value(), ErrorCode.SELF_SHARE, e.getMessage()));
+    }
+
+    @ExceptionHandler(DuplicateShareException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicateShare(DuplicateShareException e) {
+        HttpStatus httpStatus = HttpStatus.CONFLICT;
+        return ResponseEntity.status(httpStatus)
+                .body(ErrorResponse.of(httpStatus.value(), ErrorCode.DUPLICATE_SHARE, e.getMessage()));
+    }
+
+    @ExceptionHandler(SharePermissionDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleSharePermissionDenied(SharePermissionDeniedException e) {
+        HttpStatus httpStatus = HttpStatus.FORBIDDEN;
+        return ResponseEntity.status(httpStatus)
+                .body(ErrorResponse.of(httpStatus.value(), ErrorCode.INSUFFICIENT_PERMISSION, e.getMessage()));
+    }
+
+
+    @ExceptionHandler(ShareNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleShareNotFound(ShareNotFoundException e) {
+        HttpStatus httpStatus = HttpStatus.NOT_FOUND;
+        return ResponseEntity.status(httpStatus)
+                .body(ErrorResponse.of(httpStatus.value(), ErrorCode.SHARE_NOT_FOUND, e.getMessage()));
     }
 
     @ExceptionHandler(Exception.class)

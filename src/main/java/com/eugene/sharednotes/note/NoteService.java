@@ -29,8 +29,8 @@ public class NoteService {
      * <p> Убирает пробелы по краям. Если поле {@code text} null – приводит его к пустой строке.
      * <p> Если поле {@code text} пустая строка – ищет все заметки пользователя.
      *
-     * @param userId id владельца.
-     * @param text искомый текст.
+     * @param userId   id владельца.
+     * @param text     искомый текст.
      * @param pageable параметры пагинации:
      *                 <ul>
      *                     <li>{@code page} — номер (индекс) страницы,</li>
@@ -52,7 +52,7 @@ public class NoteService {
      *
      * @return информацию о заметке текущего пользователя
      * @throws NoteNotFoundException если заметка с указанным id не найдена у текущего пользователя.
-     * В том числе если она принадлежит другому пользователю.
+     *                               В том числе если она принадлежит другому пользователю.
      */
     public NoteResponse findById(Long userId, Long noteId) {
         NoteEntity note = getOwnedNote(userId, noteId);
@@ -63,7 +63,7 @@ public class NoteService {
     /**
      * Создаёт заметку текущего пользователя с указанными полями.
      *
-     * @param userId id владельца заметки из principal.
+     * @param userId  id владельца заметки из principal.
      * @param request поля создаваемой заметки:
      *                <ul>
      *                    <li>{@code title} оглавление,</li>
@@ -91,17 +91,17 @@ public class NoteService {
      * <p> Вызывается {@code flush},
      * чтобы {@code @UpdateTimestamp} установил новое время в {@code updatedAt} до формирования ответа.
      *
-     * @param userId id владельца заметки из principal.
-     * @param noteId id заметки.
+     * @param userId  id владельца заметки из principal.
+     * @param noteId  id заметки.
      * @param request поля для изменения:
      *                <ul>
      *                    <li>{@code title} оглавление,</li>
      *                    <li>{@code body} основной текст.</li>
      *                </ul>
      * @return информацию обновлённой заметки текущего пользователя.
-     * @throws EmptyNoteException если все текстовые поля после обновления стали пустыми.
+     * @throws EmptyNoteException    если все текстовые поля после обновления стали пустыми.
      * @throws NoteNotFoundException если заметка с указанным id не найдена у текущего пользователя.
-     * В том числе если она принадлежит другому пользователю.
+     *                               В том числе если она принадлежит другому пользователю.
      */
     @Transactional
     public NoteResponse updateNote(Long userId, Long noteId, UpdateNoteRequest request) {
@@ -118,7 +118,7 @@ public class NoteService {
      * Удаляет существующую заметку.
      *
      * @throws NoteNotFoundException если заметка с указанным id не найдена у текущего пользователя.
-     * В том числе если она принадлежит другому пользователю.
+     *                               В том числе если она принадлежит другому пользователю.
      */
     @Transactional
     public void deleteNote(Long userId, Long noteId) {
@@ -127,7 +127,28 @@ public class NoteService {
         noteRepository.delete(note);
     }
 
-    private NoteEntity getOwnedNote(Long userId, Long noteId) {
+    /**
+     * Проверяет, что заметка принадлежит пользователю, не загружая саму заметку.
+     * <p> Для чужой и несуществующей заметки бросается одно и то же исключение,
+     * чтобы не раскрывать существование чужих заметок.
+     *
+     * @throws NoteNotFoundException если заметки нет или она принадлежит другому пользователю.
+     */
+    public void checkOwnership(Long userId, Long noteId) {
+        if (!noteRepository.existsByOwnerIdAndId(userId, noteId)) {
+            throw new NoteNotFoundException(noteId);
+        }
+    }
+
+    /**
+     * Возвращает заметку, принадлежащую указанному пользователю.
+     * <p> Возвращает сущность, а не DTO: предназначен для использования в других сервисах, не для отдачи клиенту.
+     * <p> Если нужна только проверка владения, использовать {@link #checkOwnership}
+     *
+     * @return заметка пользователя.
+     * @throws NoteNotFoundException если заметки нет или она принадлежит другому пользователю.
+     */
+    public NoteEntity getOwnedNote(Long userId, Long noteId) {
         return noteRepository.findByOwnerIdAndId(userId, noteId)
                 .orElseThrow(() -> new NoteNotFoundException(noteId));
     }
